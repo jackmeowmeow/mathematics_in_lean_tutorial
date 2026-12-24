@@ -3,27 +3,28 @@ public import MIL.Common
 
 open Nat
 
--- In natural language we would write "2 ∈ ℕ"
--- Instead in Lean we write "2 : ℕ"
-
 -- These are pieces of data.
+-- In natural language, we would say "2 ∈ ℕ"
+-- In Lean, we say that "2 : ℕ ". These are in some sense equivalent.
 #check 2 + 2
 
--- + is a high level notation for:
-#check Nat.add
+-- The addition notation here is already a "high level" notation
+-- The type of such function would
 
--- So we can safely write `2 + 2` instead of `Nat.add 2 2`.
+-- Let's write it down, as in Lean
+-- ℕ → ℕ → ℕ
+#check Nat.add
 
 def f (x : ℕ) :=
   x + 3
 
--- This is a ℕ → ℕ
 #check f
 
 -- These are propositions, of type `Prop`.
 #check 2 + 2 = 4
 
--- Years ago this would have been a HUGE result, now it is done.
+-- Years ago, formalizing this theorem would have been a HUGE deal.
+-- It is now done.
 def FermatLastTheorem :=
   ∀ x y z n : ℕ, n > 2 ∧ x * y * z ≠ 0 → x ^ n + y ^ n ≠ z ^ n
 
@@ -40,18 +41,17 @@ theorem hard : FermatLastTheorem :=
 
 #check hard
 
--- Look at the ipad notes:
 -- Here are some proofs.
 example : ∀ m n : Nat, Even n → Even (m * n) :=
-  -- this is the function that we constructed on the ipad,
+  -- I would like to show you how we can write it in "human terms"
   fun m n ⟨k, (hk : n = k + k)⟩ ↦
-  -- here we write down the explicit term
   have hmn : m * n = m * k + m * k := by rw [hk, mul_add]
   show ∃ l, m * n = l + l from ⟨_, hmn⟩
 
 example : ∀ m n : Nat, Even n → Even (m * n) :=
 fun m n ⟨k, hk⟩ ↦ ⟨m * k, by rw [hk, mul_add]⟩
 
+-- Tactic-style proof
 example : ∀ m n : Nat, Even n → Even (m * n) := by
   -- Say `m` and `n` are natural numbers, and assume `n = 2 * k`.
   rintro m n ⟨k, hk⟩
