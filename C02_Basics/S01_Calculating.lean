@@ -1,6 +1,7 @@
 module
 public import MIL.Common
 public import Mathlib.Basic.Real.Basic
+
 -- An example.
 example (a b c : ℝ) : a * b * c = b * (a * c) := by
   rw [mul_comm a b]
@@ -8,10 +9,15 @@ example (a b c : ℝ) : a * b * c = b * (a * c) := by
 
 -- Try these.
 example (a b c : ℝ) : c * b * a = b * (a * c) := by
-  sorry
+  rw [← mul_assoc b a c]
+  rw [mul_comm (b * a) c]
+  rw [← mul_assoc c b a]
 
+-- I want to stress out that this is not the only way to do it.
 example (a b c : ℝ) : a * (b * c) = b * (a * c) := by
-  sorry
+  rw [← mul_assoc]
+  rw [← mul_assoc]
+  rw [mul_comm b a]
 
 -- An example.
 example (a b c : ℝ) : a * b * c = b * c * a := by
@@ -21,7 +27,8 @@ example (a b c : ℝ) : a * b * c = b * c * a := by
 /- Try doing the first of these without providing any arguments at all,
    and the second with only one argument. -/
 example (a b c : ℝ) : a * (b * c) = b * (c * a) := by
-  sorry
+  rw [mul_comm]
+  rw [mul_assoc]
 
 example (a b c : ℝ) : a * (b * c) = b * (a * c) := by
   sorry
@@ -34,10 +41,22 @@ example (a b c d e f : ℝ) (h : a * b = c * d) (h' : e = f) : a * (b * e) = c *
   rw [mul_assoc]
 
 example (a b c d e f : ℝ) (h : b * c = e * f) : a * b * c * d = a * e * f * d := by
-  sorry
+  rw [mul_assoc a]
+  rw [h]
+  rw [← mul_assoc a]
+
+-- useful
+#check sub_self
 
 example (a b c d : ℝ) (hyp : c = b * a - d) (hyp' : d = a * b) : c = 0 := by
-  sorry
+  rw [hyp]
+  rw [hyp']
+  rw [mul_comm]
+  rw [sub_self]
+
+-- one-line example here
+example (a b c d : ℝ) (hyp : c = b * a - d) (hyp' : d = a * b) : c = 0 := by
+  rw [hyp, hyp', mul_comm, sub_self]
 
 example (a b c d e f : ℝ) (h : a * b = c * d) (h' : e = f) : a * (b * e) = c * (d * f) := by
   rw [h', ← mul_assoc, h, mul_assoc]
@@ -52,6 +71,8 @@ example (h : a * b = c * d) (h' : e = f) : a * (b * e) = c * (d * f) := by
 end
 
 section
+-- fix some variables at the beginning
+-- in order to freely use them later
 variable (a b c : ℝ)
 
 #check a
@@ -85,11 +106,11 @@ example : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b :=
 example : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b :=
   calc
     (a + b) * (a + b) = a * a + b * a + (a * b + b * b) := by
-      sorry
+      rw [mul_add, add_mul, add_mul]
     _ = a * a + (b * a + a * b) + b * b := by
-      sorry
+      rw [ ← add_assoc, add_assoc (a * a)]
     _ = a * a + 2 * (a * b) + b * b := by
-      sorry
+      rw [mul_comm b a, ← two_mul]
 
 end
 
@@ -98,11 +119,22 @@ section
 variable (a b c d : ℝ)
 
 example : (a + b) * (c + d) = a * c + a * d + b * c + b * d := by
-  sorry
+  rw [add_mul, mul_add a, mul_add, ← add_assoc]
 -- EXAMPLES.
 
+-- This is slighlty longer probably but yeah :)
 example (a b : ℝ) : (a + b) * (a - b) = a ^ 2 - b ^ 2 := by
-  sorry
+  rw [pow_two a, pow_two b]
+  rw [add_mul, mul_sub, mul_sub]
+  rw [sub_add, ← sub_add (a * b)]
+  rw [mul_comm b a]
+  rw [sub_self]
+  rw [add_comm]
+  rw [add_zero]
+
+example (a b : ℝ) : (a + b) * (a - b) = a ^ 2 - b ^ 2 := by
+  rw [add_mul, mul_sub, mul_sub, add_sub, mul_comm b a,
+      ← pow_two, ← pow_two, sub_add, sub_self, sub_zero]
 
 #check pow_two a
 #check mul_sub a b c
